@@ -16,18 +16,15 @@ def main():
     print(f"{num_squares} total squares found!")
 
 def check_squares(row, col):
-    max_x = min(num_cols - col, num_rows - row)
-    max_y = min(num_cols - col, num_rows - row, col)
     squares = 0
-    print(f"x:{col} y:{row} maxx:{max_x} maxy:{max_y}") 
-    for sq_x in range(2,max_x + 1):
-        for sq_y in range(min(max_y, 
+    for sq_x in range(1, min(num_rows - row, num_cols - col)):
+        for sq_y in range(min(col + 1, num_rows - row - sq_x)):
 
-        if (puzzle_input[row + square_size - 1][col + square_size - 1] == '#' and
-                puzzle_input[row][col + square_size - 1] == '#' and
-                puzzle_input[row + square_size - 1][col] == '#'):
-            squares += 1
-            print(f"Found {square_size}X{square_size} square at ({row}, {col})!")
+            if (puzzle_input[row + sq_y][col + sq_x] == '#' and # up right
+                    puzzle_input[row + sq_x + sq_y][col + sq_x - sq_y] == '#' and # down right
+                    puzzle_input[row + sq_x][col - sq_y] == '#'): # down left
+                squares += 1
+                print(f"Found square ({sq_x}, {sq_y}) at ({row}, {col})!")
     return squares
 
 if __name__ == '__main__':
