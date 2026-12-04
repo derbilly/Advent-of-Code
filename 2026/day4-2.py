@@ -3,10 +3,10 @@ import sys
 
 def main():
     barcodes = get_puzzle_input()
-    display_barcodes(barcodes)
+    # display_barcodes(barcodes)
     total_instructions = 0
     for barcode in barcodes:
-        print(barcode)
+        # print(barcode)
         total_instructions += get_instructions(barcode)
     print(f"{total_instructions} total instructions")
 
@@ -36,9 +36,9 @@ def check_instruction_length(num_inst, barcode):
         elif guess[guess_i] == '?':
             guess[guess_i] = barcode[barcode_i]
         else:
-            print(f"'{''.join(guess)}' {num_inst} instructions failed!")
+            # print(f"'{''.join(guess)}' {num_inst} instructions failed!")
             return False
-    print(f"'{''.join(guess)}' {num_inst} instructions succeeded!")
+    # print(f"'{''.join(guess)}' {num_inst} instructions succeeded!")
     return True
 
 if __name__ == "__main__":
