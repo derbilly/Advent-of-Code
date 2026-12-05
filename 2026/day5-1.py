@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 import sys
-import re
 
 def main():
     buttons = get_puzzle_input()
@@ -12,7 +11,7 @@ def main():
         for value in tuple(possible_values):
             for button in buttons:
                 possible_values.add(press_button(value, button))
-                print(f"[{button}] {possible_values}")
+                # print(f"[{button}] {possible_values}")
     print(f"Sum of possible values is {sum(possible_values)}")
 
 def press_button(value, button):
