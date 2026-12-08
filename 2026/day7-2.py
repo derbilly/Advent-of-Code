@@ -5,7 +5,7 @@ LOCATIONS = {}
 
 def main():
     instructions = get_puzzle_input()
-    print_instructions(instructions)
+    # print_instructions(instructions)
     at_instructions = []
     from_instructions = []
     between_instructions = []
@@ -17,11 +17,13 @@ def main():
         elif 'between' in instruction:
             between_instructions.append(instruction)
     for instruction in at_instructions:
-        print(instruction)
+        # print(instruction)
         loc, coords = instruction.split(" is at ")
         x, y = [int(num) for num in coords.split(',')]
         LOCATIONS[loc] = (x, y)
-    print(LOCATIONS)
+    print(f"num locations found so far: {len(LOCATIONS.keys())}")
+    print(f"between instructions left: {len(between_instructions)}")
+    print(f"from instructions left: {len(from_instructions)}")
     instruction_executed = True
     while ('X' not in LOCATIONS.keys()) and instruction_executed:
         instruction_executed = False
@@ -66,9 +68,15 @@ def main():
                     instruction_executed = True
                 else:
                     # check for from with loc1 and loc2
-                    from_inst = next((x for x in from_instructions if (loc1 in x and loc2 in x)), None)
+                    from_inst = get_relative_position(loc1, loc2, from_instructions)
                     if from_inst:
-                        pass
+                        print(f'"{instruction}" found "{from_inst}"')
+                        LOCATIONS[loc1] = 0,0
+                        LOCATIONS[loc2] = 0,0
+                        # instruction_executed = True
+                    else:
+                        print(f'"{instruction}" found NOTHING!')
+                        # raise RuntimeError("no instruction")
             elif loc1 in LOCATIONS.keys():
                 if loc2 in LOCATIONS.keys():
                     # find loc from loc1 and loc2
@@ -80,18 +88,47 @@ def main():
                     instruction_executed = True
                 else:
                     # check for from with loc and loc2
+                    from_inst = get_relative_position(loc, loc2, from_instructions)
+                    if from_inst:
+                        print(f'"{instruction}" found "{from_inst}"')
+                        LOCATIONS[loc] = 0,0
+                        LOCATIONS[loc2] = 0,0
+                        # instruction_executed = True
+                    else:
+                        print(f'"{instruction}" found NOTHING!')
+                        # raise RuntimeError("no instruction")
             elif loc2 in LOCATIONS.keys():
                 # check for from with loc and loc1
-            
+                from_inst = get_relative_position(loc, loc1, from_instructions)
+                if from_inst:
+                    print(f'"{instruction}" found "{from_inst}"')
+                    LOCATIONS[loc] = 0,0
+                    LOCATIONS[loc2] = 0,0
+                    # instruction_executed = True
+                else:
+                    print(f'"{instruction}" found NOTHING!')
+                    # raise RuntimeError("no instruction")
         print(f"{'X' in LOCATIONS.keys()} {instruction_executed}")
                 
-    #print("LOCATIONS")
-    print('\n'.join([f"{loc}\t{coords}" for loc,coords in LOCATIONS.items()]))
+    # print('\n'.join([f"{loc}\t{coords}" for loc,coords in LOCATIONS.items()]))
     print(f"locations {len(LOCATIONS)}")
-    
     print(f"between instructions left: {len(between_instructions)}")
     print(f"from instructions left: {len(from_instructions)}")
     print('X' in LOCATIONS.keys())
+
+def get_relative_position(A, B, instructions):
+    for instruction in instructions:
+        loc1, inst= instruction.split(" is ")
+        coords, loc2 = inst.split(" from ")
+        if A in [loc1, loc2]:
+            chain = [instruction]
+            Ainstructions.append(instruction)
+    print(f"{A} <> {B}")
+    print(Ainstructions)
+    raise RuntimeError('ahhh')
+
+def get_instruction_chain(destination, instructions):
+
 
 
 def get_puzzle_input():
