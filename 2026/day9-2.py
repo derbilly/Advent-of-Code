@@ -2,6 +2,7 @@
 import sys
 import re
 from time import sleep
+import copy
 
 def main():
     layout = get_puzzle_input()
@@ -40,6 +41,8 @@ def deduce_traces(layout):
             for ci, loc in enumerate(row):
                 if loc != '.':
                     continue
+                # show_layout(layout)
+                # print(f"determining {ri},{ci}")
                 # North
                 if ri == 0 or layout[ri-1][ci] in '#LJ-':
                     north = '#' # blocked
@@ -109,29 +112,47 @@ def find_next_unrepaired_location(layout):
                 return ri, ci
 
 def guess_layout(layout):
-    while [loc for row in layout for loc in row].count('.') > 0:
-        ri, ci = find_next_unrepaired_location(layout)
-        candidates = get_candidates(layout, ri, ci)
-        deduce_success = False
-        for candidate in candidates:
-            tentative = layout.copy()
-            tentative[ri][ci] = candidate
-            if [loc for row in tentative for loc in row].count('.') > 0 and is_looped(tentative, ri, ci):
-                print("bad loop")
-                continue
-            if deduce_traces(tentative):
-                deduce_success = True
-                break
-        if deduce_success:
-            layout = tentative
-            print("found a guess that worked without creating a sub loop!")
-            show_layout(layout)
-        else:
-            print("layout failed!")
+    total_locations = len([loc for row in layout for loc in row if loc != '#'])
+    print(f"Total trace locations: {total_locations}")
+    # pick next unrepaired
+    ri, ci = find_next_unrepaired_location(layout)
+    # find candidates
+    candidates = get_candidates(layout, ri, ci)
+    # loop thru candidates
+    for candidate in candidates:
+        print(f"trying '{candidate}' at {ri},{ci}")
+        tentative = copy.deepcopy(layout)
+        tentative[ri][ci] = candidate
+    # deduce rest
+        if not deduce_traces(tentative):
+    # * deduce fail > next candidate
+            print("deduce failed")
+            continue
+        print(f"{ri},{ci} deduce success! ")
+    # * check loop
+        show_layout(tentative)
+        looped, num_looped = is_looped(tentative, ri, ci)
+        if looped and num_looped == total_locations: # woo hoo!
+            print('Loop complete!')
             return tentative
-    print("guess failure!")
+        elif looped and num_looped != total_locations:
+            print(f"Ooops! Created bad loop.  num_looped:{num_looped} total_loactions:{total_locations}")
+            continue # to next candidate
+        elif not looped and [loc for row in tentative for loc in row].count('.') == 0:
+            print(f"Uh oh! Didn't create loop, but ran out of spots!")
+            continue
+        else: # No loop and not finished
+            tentative = guess_layout(tentative)
+            print('subcall finished')
+            show_layout(tentative)
+            # check if complete
+            return tentative
+
+def check_complete(layout, ri, ci):
+    pass
 
 def is_looped(layout, ri, ci):
+    num_locations = 1
     r0, c0 = ri, ci
     loc = layout[ri][ci]
     if loc in '|LJ':
@@ -142,10 +163,10 @@ def is_looped(layout, ri, ci):
         from_dir = 'e'
     print(f"{from_dir}> {ri},{ci}")
     while True:
-        sleep(0.2)
+        # sleep(0.2)
         loc = layout[ri][ci]
         if loc == '.':
-            return False
+            return False, num_locations
         if from_dir == 'n':
             if loc == '|':
                 from_dir = 'n'
@@ -189,12 +210,8 @@ def is_looped(layout, ri, ci):
         print(f"{from_dir}> {ri},{ci}")
         if ri == r0 and ci == c0:
             print("looped")
-            return True
-        
-
-
-        
-
+            return True, num_locations
+        num_locations += 1
 
 def get_candidates(layout, ri, ci):            
     length = len(layout)
@@ -250,14 +267,6 @@ def get_candidates(layout, ri, ci):
         candidates.append('-')
     print(f"candidate matches are {candidates}")
     return candidates
-    
-
-    # find possible matches
-    # copy layout
-    # guess match, deduce from there and check if no conflicts
-    # if conflict, try next match
-    # no conflicts tentative_layout > layout
-    # move on to next remaining unrepaired site and repeat
 
 def get_microseconds(layout):
     print_time = {
